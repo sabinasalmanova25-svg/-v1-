@@ -1,0 +1,24 @@
+@startuml C3_Component
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+title C3 — Логические компоненты веб-приложения
+
+Container_Boundary(lk_web, "Веб-приложение «Личный кабинет»") {
+  Component(ui, "Пользовательский интерфейс обращений", "UI", "Раздел «Мои обращения», отображение истории")
+  Component(form, "Компонент формы", "Logical component", "Выбор темы и договоров, ввод данных, добавление файлов")
+  Component(validation, "Компонент валидации", "Logical component", "Проверка обязательных полей, договоров и вложений")
+  Component(submission, "Компонент отправки", "Logical component", "Инициирование передачи данных обращения")
+  Component(presentation, "Компонент отображения", "Logical component", "Отображение номера, статуса, сообщений и документов")
+}
+System_Ext(reg, "Система первичной регистрации (1С-Битрикс)", "Первичная регистрация обращения")
+System_Ext(kafka, "Apache Kafka", "Передача данных в CRM")
+System_Ext(crm, "CRM", "Обработка обращений")
+
+Rel(ui, form, "Открывает форму")
+Rel(form, validation, "Передаёт заполненные данные")
+Rel(validation, submission, "Передаёт данные после успешной проверки")
+Rel(submission, reg, "Передаёт обращение")
+Rel(reg, kafka, "Публикует данные")
+Rel(kafka, crm, "Передаёт данные")
+Rel(crm, presentation, "Предоставляет сведения", "Логическая обратная связь; канал не подтверждён")
+Rel(presentation, ui, "Обновляет отображение")
+@enduml
