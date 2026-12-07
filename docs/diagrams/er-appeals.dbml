@@ -1,0 +1,107 @@
+Table clients {
+  client_id varchar [pk]
+  full_name varchar
+  phone varchar
+  email varchar
+}
+
+Table contracts {
+  contract_id varchar [pk]
+  contract_number varchar [not null]
+  client_id varchar [not null]
+}
+
+Table appeal_types {
+  appeal_type_id int [pk, increment]
+  name varchar [not null, unique]
+}
+
+Table appeals {
+  appeal_id varchar [pk]
+  appeal_number varchar
+  client_id varchar [not null]
+  appeal_type_id int [not null]
+  registration_state varchar [note: 'Состояние первичной регистрации/передачи, например: В обработке']
+  crm_status varchar [note: 'Клиентский статус CRM: Новая, В работе, На уточнение, Выполнено, Отклонено']
+  initial_text text
+  created_at datetime
+  updated_at datetime
+}
+
+Table appeal_contracts {
+  appeal_id varchar [not null]
+  contract_id varchar [not null]
+  indexes {
+    (appeal_id, contract_id) [pk]
+  }
+}
+
+Table workgroups {
+  workgroup_id varchar [pk]
+  name varchar [not null]
+}
+
+Table employees {
+  employee_id varchar [pk]
+  full_name varchar [not null]
+  workgroup_id varchar [not null]
+}
+
+Table tasks {
+  task_id varchar [pk]
+  appeal_id varchar [not null]
+  workgroup_id varchar [not null]
+  employee_id varchar
+  task_status varchar [note: 'Внутреннее состояние задачи CRM']
+  routing_flag boolean [default: false]
+  routing_comment text
+  created_at datetime
+  completed_at datetime
+}
+
+Table messages {
+  message_id varchar [pk]
+  appeal_id varchar [not null]
+  client_id varchar
+  employee_id varchar
+  message_text text [not null]
+  created_at datetime [not null]
+  Note: 'Автор сообщения — клиент либо сотрудник; одновременное заполнение двух ссылок не допускается.'
+}
+
+Table results {
+  result_id varchar [pk]
+  appeal_id varchar [not null]
+  task_id varchar [not null]
+  result_type varchar [not null]
+  created_at datetime
+}
+
+Table attachments {
+  attachment_id varchar [pk]
+  appeal_id varchar [not null]
+  message_id varchar
+  task_id varchar
+  file_name varchar [not null]
+  file_type varchar
+  uploaded_at datetime
+  Note: 'Вложение относится к обращению и при необходимости дополнительно к сообщению или задаче.'
+}
+
+Ref: clients.client_id < contracts.client_id
+Ref: clients.client_id < appeals.client_id
+Ref: appeal_types.appeal_type_id < appeals.appeal_type_id
+Ref: appeals.appeal_id < appeal_contracts.appeal_id
+Ref: contracts.contract_id < appeal_contracts.contract_id
+Ref: appeals.appeal_id < tasks.appeal_id
+Ref: workgroups.workgroup_id < tasks.workgroup_id
+Ref: workgroups.workgroup_id < employees.workgroup_id
+Ref: employees.employee_id < tasks.employee_id
+Ref: appeals.appeal_id < messages.appeal_id
+Ref: clients.client_id < messages.client_id
+Ref: employees.employee_id < messages.employee_id
+Ref: appeals.appeal_id < results.appeal_id
+Ref: tasks.task_id < results.task_id
+Ref: appeals.appeal_id < attachments.appeal_id
+Ref: messages.message_id < attachments.message_id
+Ref: tasks.task_id < attachments.task_id
