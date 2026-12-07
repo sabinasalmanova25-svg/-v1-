@@ -1,0 +1,24 @@
+@startuml Sequence_Routing
+title Маршрутизация обращения между рабочими группами
+autonumber
+
+actor "Сотрудник рабочей группы" as Employee
+participant "CRM" as CRM
+actor "Клиент" as Client
+
+CRM -> Employee: Назначение задачи
+Employee -> CRM: Открытие задачи
+Employee -> CRM: Выбор «Маршрутизировать = Да»
+CRM --> Employee: Список рабочих групп
+Employee -> CRM: Выбор другой рабочей группы
+CRM -> CRM: Создание новой задачи
+CRM -> Employee: Новая задача назначена выбранной группе
+Employee -> CRM: Закрытие исходной задачи\nс комментарием о передаче
+
+note over CRM
+  Клиентское обращение сохраняется.
+  Его статус остаётся «В работе».
+end note
+
+CRM --> Client: Уведомление: обращение взято в работу
+@enduml
