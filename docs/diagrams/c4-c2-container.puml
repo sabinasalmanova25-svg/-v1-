@@ -1,0 +1,20 @@
+@startuml C2_Container
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+title C2 — Контейнеры системы «Личный кабинет»
+
+Person(client, "Лизингополучатель", "Подаёт и сопровождает обращения")
+System_Boundary(lk_boundary, "Веб-приложение «Личный кабинет»") {
+  Container(lk_web, "Веб-приложение", "Web application", "Формы обращений, отправка данных и отображение истории")
+}
+System_Ext(reg, "Система первичной регистрации (1С-Битрикс)", "Приём и первичная регистрация обращений")
+System_Ext(kafka, "Apache Kafka", "Передача данных между системами")
+System_Ext(crm, "CRM", "Карточки обращений, задачи и обработка")
+System_Ext(email, "Сервис электронной почты", "Доставка ответов и документов")
+
+Rel(client, lk_web, "Использует")
+Rel(lk_web, reg, "Передаёт данные обращения")
+Rel(reg, kafka, "Публикует данные")
+Rel(kafka, crm, "Передаёт данные")
+Rel(crm, lk_web, "Предоставляет сведения", "Логическая обратная связь; канал не подтверждён")
+Rel(crm, email, "Обеспечивает отправку результатов", "Логическая связь")
+@enduml
